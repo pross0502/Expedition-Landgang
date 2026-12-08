@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedition Landgang | Biologie Klasse 11</title>
+<style>
+:root {
+  --bg:#f3f5f2; --paper:#ffffff; --ink:#23352f;
+  --muted:#66766d; --green:#245c49; --light:#e5eee7;
+  --gold:#c48a43; --line:#dce4dc;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;line-height:1.65;
+}
+header {
+  background:linear-gradient(135deg,#183d32,#376b50);
+  color:white;padding:48px 22px 40px;
+}
+.hero {max-width:1050px;margin:auto}
+.eyebrow {letter-spacing:2px;text-transform:uppercase;
+  font-size:12px;color:#c9decf;font-weight:bold}
+h1 {font-size:clamp(34px,6vw,58px);line-height:1.08;
+  margin:14px 0}
+header p {max-width:650px;color:#e0eae2;font-size:17px}
+.tag {display:inline-block;border:1px solid #91b5a0;
+  border-radius:30px;padding:5px 12px;font-size:12px;margin:5px 5px 0 0}
+nav {
+  background:#fff;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:5;overflow-x:auto;
+  display:flex;padding:10px max(16px,calc((100vw - 1050px)/2));
+  gap:7px;
+}
+nav button {
+  border:0;background:#f0f3ef;color:var(--ink);
+  padding:10px 15px;border-radius:22px;white-space:nowrap;
+  cursor:pointer;font-weight:600;
+}
+nav button.active {background:var(--green);color:white}
+main {max-width:1050px;margin:30px auto;padding:0 18px 60px}
+section {display:none}
+section.active {display:block}
+h2 {font-size:29px;line-height:1.2;margin:8px 0 14px}
+h3 {font-size:19px;margin:8px 0}
+p {margin:9px 0}
+.lead {font-size:18px;color:#52665a}
+.card {
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:15px;padding:23px;margin:16px 0;
+  box-shadow:0 3px 12px #20352c08;
+}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.station {
+  display:block;text-align:left;background:white;
+  border:1px solid var(--line);border-radius:14px;
+  padding:20px;color:var(--ink);cursor:pointer;
+  transition:.15s;
+}
+.station:hover {border-color:var(--green);transform:translateY(-2px)}
+.station .number {font-size:12px;color:var(--green);font-weight:bold}
+.station strong {display:block;font-size:19px;margin:5px 0}
+.station span:last-child {color:var(--muted);font-size:14px}
+.callout {background:var(--light);border-left:4px solid var(--green);
+  padding:15px 18px;border-radius:5px;margin:16px 0}
+.question {font-weight:bold;color:var(--green)}
+.task {background:#f6f8f5;padding:15px 18px;border-radius:10px;margin:14px 0}
+.task li {padding:4px 0}
+.source {
+  display:inline-block;color:var(--green);font-weight:bold;
+  margin:5px 12px 5px 0;
+}
+figure {margin:12px 0;background:#f2f5f1;border-radius:12px;
+  padding:14px}
+figure img {width:100%;height:auto;max-height:300px;object-fit:contain}
+figcaption {font-size:12px;color:var(--muted);margin-top:5px}
+.diagram {
+  display:flex;align-items:center;justify-content:space-around;
+  flex-wrap:wrap;gap:12px;padding:18px;background:#f2f5f1;
+  border-radius:12px;margin:14px 0;
+}
+.diagram div {text-align:center;flex:1;min-width:100px}
+.diagram b {display:block;font-size:24px;color:var(--green)}
+table {width:100%;border-collapse:collapse;margin:15px 0}
+th,td {padding:11px;text-align:left;border-bottom:1px solid var(--line)}
+th {background:#edf2ed}
+details {background:#f5f7f4;padding:13px 16px;
+  border-radius:9px;margin:12px 0}
+summary {cursor:pointer;font-weight:bold;color:var(--green)}
+.small {font-size:13px;color:var(--muted)}
+footer {background:#203e33;color:#dce9df;text-align:center;padding:25px}
+@media(max-width:650px) {
+  .grid {grid-template-columns:1fr}
+  header {padding:35px 20px}
+  .card {padding:17px}
+  h2 {font-size:25px}
+  table {font-size:13px}
+}
+
+:focus-visible { outline: 3px solid #c48a43; outline-offset: 3px; }
+.progress-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+
+.quiz-btn, .complete-btn { background:var(--green); color:#fff; }
+.complete-btn { margin-top:14px; }
+.complete-btn.done { background:#e5eee7; color:#245c49; border:1px solid #a9c5b1; }
+.quiz-options { display:grid; gap:10px; margin:14px 0; }
+.quiz-options label { display:flex; gap:10px; align-items:flex-start; background:#f6f8f5; padding:12px; border-radius:9px; cursor:pointer; }
+.quiz-options input { margin-top:5px; accent-color:var(--green); }
+.quiz-feedback { font-weight:700; min-height:1.5em; }
+.station.completed { border-color:#6e9a78; background:#f0f6f0; }
+.station.completed::after { content:" ✓ erledigt"; color:#245c49; font-weight:700; font-size:13px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; } }
+
+
+.station-icon { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:12px; background:#edf3ed; color:var(--green); margin-bottom:12px; }
+.station-icon svg { width:32px; height:32px; }
+
+
+.quiz-question { border:0; border-top:1px solid var(--line); padding:14px 0; margin:0; }
+.quiz-question legend { font-weight:700; color:var(--green); padding:0 0 8px; }
+.quiz-question label { display:block; padding:7px 10px; margin:5px 0; border-radius:8px; background:#f6f8f5; cursor:pointer; }
+.quiz-question input { margin-right:8px; accent-color:var(--green); }
+#finalFeedback { margin-top:14px; }
+@media(max-width:650px) { 
+
+
+.specimen-toggle { display:block; width:100%; padding:0; border:0; border-radius:12px; overflow:hidden; background:#f2f5f1; cursor:pointer; text-align:left; }
+.specimen-image-wrap { display:block; position:relative; width:100%; aspect-ratio: 2.25 / 1; background:#f2f5f1; }
+.specimen-image-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .2s ease; }
+.specimen-image-wrap .skeleton-view { opacity:0; }
+.specimen-image-wrap .view-label { position:absolute; left:10px; bottom:9px; padding:4px 9px; border-radius:20px; color:#fff; background:#203e33dd; font-size:12px; font-weight:700; }
+.specimen-toggle:hover .life-view, .specimen-toggle:focus-visible .life-view, .specimen-toggle.show-skeleton .life-view { opacity:0; }
+.specimen-toggle:hover .skeleton-view, .specimen-toggle:focus-visible .skeleton-view, .specimen-toggle.show-skeleton .skeleton-view { opacity:1; }
+.specimen-toggle:hover .view-label, .specimen-toggle:focus-visible .view-label, .specimen-toggle.show-skeleton .view-label { font-size:0; }
+.specimen-toggle:hover .view-label::after, .specimen-toggle:focus-visible .view-label::after, .specimen-toggle.show-skeleton .view-label::after { content:'Skelettansicht'; font-size:12px; }
+.specimen-hint { margin-top:7px; }
+@media(max-width:650px) { .specimen-image-wrap { aspect-ratio: 1.8 / 1; } }
+
+</style>
+</head>
+<body>
+
+<header>
+<div class="hero">
+<div class="eyebrow">Biologie · Klasse 11 · Forschungsmission</div>
+<h1>EXPEDITION<br>LANDGANG</h1>
+<p>Wie wurde aus dem Leben im Wasser ein Leben an Land?
+Entdeckt, vor welchen Herausforderungen Wirbeltiere beim Übergang vom Wasser zum Land standen.</p>
+</div>
+</header>
+
+<nav id="nav">
+<button class="active" data-page="start">Start</button>
+<button data-page="g1">01 Fortbewegung</button>
+<button data-page="g2">02 Atmung</button>
+<button data-page="g3">03 Wahrnehmung</button>
+<button data-page="g4">04 Austrocknung</button>
+<button data-page="kontext">Historischer Kontext</button>
+<button data-page="fossil">Fossilienlabor</button>
+<button data-page="selbsttest">Selbsttest</button>
+<button data-page="extra">Entdeckerbereich</button>
+</nav>
+
+<main>
+
+<section id="start" class="active">
+
+
+<div class="card">
+  <div class="eyebrow">Eure Forschungsmission</div>
+  <h2>Willkommen im Forschungsteam!</h2>
+  <p class="lead">Vor etwa 375 Millionen Jahren lebten im Devon faszinierende Wirbeltiere in Gewässern, deren Körperbau bereits Merkmale aufwies, die für die spätere Entwicklung der Landwirbeltiere bedeutsam waren.</p>
+  <p>Der Übergang vom Wasser zum Land brachte neue Herausforderungen für Körperbau, Atmung und Wahrnehmung mit sich. Die vier Forschungsgruppen untersuchen, wie Wirbeltiere mit diesen neuen Bedingungen umgehen konnten.</p>
+  <div class="callout">
+    <strong>Eure Leitfrage:</strong><br>
+    Wie konnten Wirbeltiere das Land als neuen Lebensraum erschließen?
+  </div>
+</div>
+
+
+
+
+
+<h2>Die vier Forschungsstationen</h2>
+<div class="grid">
+<button class="station" onclick="showPage('g1')">
+<span class="station-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><ellipse cx="16" cy="30" rx="5.2" ry="8.5" transform="rotate(-24 16 30)"/><circle cx="9" cy="17" r="2.3"/><circle cx="13" cy="14" r="2.6"/><circle cx="18" cy="13.5" r="2.5"/><circle cx="22" cy="16" r="2.1"/><ellipse cx="33" cy="22" rx="5.2" ry="8.5" transform="rotate(24 33 22)"/><circle cx="27" cy="9" r="2.1"/><circle cx="31" cy="6.5" r="2.5"/><circle cx="36" cy="7.5" r="2.6"/><circle cx="40" cy="11" r="2.2"/></g></svg></span>
+<span class="number">FORSCHUNGSGRUPPE 01</span>
+<strong>Fortbewegung</strong>
+<span>Wie lässt sich der Körper außerhalb des Wassers abstützen?</span>
+</button>
+<button class="station" onclick="showPage('g2')">
+<span class="station-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M21 5h6v13l-2 4v5h-2v-5l-2-4V5Z"/><path d="M22 18c-3 1-5 4-7 7-2 4-3 8-3 11 0 3 2 5 5 5 4 0 7-4 7-9V23c0-2-1-4-2-5Z"/><path d="M26 18c3 1 5 4 7 7 2 4 3 8 3 11 0 3-2 5-5 5-4 0-7-4-7-9V23c0-2 1-4 2-5Z"/></g><g fill="none" stroke="#edf3ed" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 18c-3 2-5 4-7 8m7-8c3 2 5 4 7 8"/><path d="M24 22v10m-7-4-2 6m16-6 2 6"/></g><path d="M21 8h6M21 11h6M21 14h6" stroke="#edf3ed" stroke-width="1.2"/></svg></span>
+<span class="number">FORSCHUNGSGRUPPE 02</span>
+<strong>Atmung</strong>
+<span>Wie kann Sauerstoff aus der Luft aufgenommen werden?</span>
+</button>
+<button class="station" onclick="showPage('g3')">
+<span class="station-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24s7-12 19-12 19 12 19 12-7 12-19 12S5 24 5 24Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/></svg></span>
+<span class="number">FORSCHUNGSGRUPPE 03</span>
+<strong>Wahrnehmung</strong>
+<span>Wie verändert sich die Wahrnehmung in einem anderen Medium?</span>
+</button>
+<button class="station" onclick="showPage('g4')">
+<span class="station-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 10-6 17-15 21C15 39 9 32 9 22V11L24 5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m17 24 5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="number">FORSCHUNGSGRUPPE 04</span>
+<strong>Schutz vor Austrocknung</strong>
+<span>Wie kann ein Lebewesen Wasserverlust begrenzen?</span>
+</button>
+</div>
+
+<div class="card">
+<h3>Euer gemeinsamer Arbeitsauftrag</h3>
+<ol>
+<li>Jede Gruppe beschäftigt sich mit einem bestimmten Aspekt des Übergangs vom Wasser zum Land. Schaut euch die dazu bereitgestellten Materialien an.</li>
+<li>Arbeitet heraus, welche Schwierigkeiten auftraten, welche Anpassungen sich im Laufe der Evolution entwickelten und weshalb diese vorteilhaft waren.</li>
+<li>Fasst eure Erkenntnisse auf einem digital gestalteten Plakat zusammen.</li>
+</ol>
+<div class="callout"><strong>Merke:</strong> Lebewesen entwickeln nicht bewusst die Merkmale, die sie gerade benötigen. In einer Population gibt es bereits erbliche Unterschiede. Wenn bestimmte Varianten unter den jeweiligen Umweltbedingungen vorteilhaft sind, können ihre Träger mehr Nachkommen haben. Dadurch können sich diese Merkmale über viele Generationen durch natürliche Selektion verbreiten.</div>
+</div>
+
+
+</section>
+
+<section id="g1">
+<div class="eyebrow">Forschungsgruppe 01</div>
+<h2>Fortbewegung und Stabilität</h2>
+<p class="lead">Vom Schweben zum Tragen des eigenen Körpergewichts.</p>
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tiktaalik_roseae_life_restoration.jpg" alt="Rekonstruktion von Tiktaalik" loading="lazy">
+<figcaption>Rekonstruktion von Tiktaalik. Weitere Abbildungen: <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=Tiktaalik%20pectoral%20fin" target="_blank">Brustflossen und Skelett</a>.</figcaption>
+</figure>
+<div class="card">
+<h3>Informationstext</h3>
+<p>Das Wasser bietet Wirbeltieren einen entscheidenden Vorteil: Durch den Auftrieb wird ein großer Teil ihres Körpergewichts getragen. Ein Fisch muss deshalb seinen Körper nicht vollständig gegen die Schwerkraft abstützen. Seine Flossen dienen vor allem der Fortbewegung, Steuerung und Stabilisierung im Wasser.</p>
+<p>An Land ist die Situation anders. Verlässt ein Wasserlebewesen seinen ursprünglichen Lebensraum, muss sein Körpergewicht durch das eigene Skelett und die Muskulatur getragen werden. Die Fortbewegung auf einem festen Untergrund stellt deshalb andere Anforderungen.</p>
+<p>Bei den Vorfahren der Landwirbeltiere gab es bereits knöcherne Strukturen innerhalb der paarigen Flossen. Besonders bei Fleischflossern waren diese Flossen durch kräftige Knochen und Muskeln gestützt.</p>
+<p>Ein interessantes Beispiel ist <i>Tiktaalik</i>, der vor ungefähr 375 Millionen Jahren im Devon lebte. Seine Brustflossen besaßen ein kräftiges inneres Skelett. Darin finden sich Knochen, die in ihrer Anordnung bereits Ähnlichkeiten mit den späteren Gliedmaßen der Landwirbeltiere aufweisen.</p>
+<p>Besonders bemerkenswert sind Strukturen, die eine gewisse Beweglichkeit und Abstützung ermöglichten. Tiktaalik hatte allerdings noch Flossen und keine vollständig ausgebildeten Beine mit Fingern oder Zehen.</p>
+<p>Auch bei frühen Tetrapoden wie <i>Acanthostega</i> finden sich bereits Gliedmaßen mit Zehen. Allerdings lebte dieses Tier wahrscheinlich noch überwiegend im Wasser. Die Entwicklung von Gliedmaßen bedeutete also nicht automatisch, dass ein Lebewesen bereits vollständig an das Landleben angepasst war.</p>
+<p>Die Entwicklung der Fortbewegung an Land war ein schrittweiser Prozess. Merkmale, die zunächst beispielsweise das Abstützen im flachen Wasser oder die Bewegung zwischen Wasserpflanzen erleichterten, konnten unter bestimmten Umweltbedingungen auch außerhalb des Wassers vorteilhaft sein.</p>
+</div>
+<div class="card">
+<h3>Eure Forschungsaufgaben</h3>
+<ol>
+<li>Beschreibt, welche Herausforderung der Wechsel vom Wasser zum Land für die Fortbewegung mit sich bringt.</li>
+<li>Welche Veränderungen an Flossen, Skelett und Muskulatur könnten vorteilhaft sein?</li>
+<li>Erklärt mithilfe der natürlichen Selektion, wie sich solche Merkmale in einer Population verbreiten könnten.</li>
+<li>Warum ist es falsch, die Entwicklung von Flossen zu Beinen als zielgerichteten Prozess zu beschreiben?</li>
+</ol>
+</div>
+<div class="callout"><strong>Präsentationsauftrag:</strong> Stellt die Herausforderung, eine mögliche Anpassung und die evolutionäre Erklärung auf einer digitalen Folie dar.</div>
+</section>
+
+<section id="g2">
+<div class="eyebrow">Forschungsgruppe 02</div>
+<h2>Atmung</h2>
+<p class="lead">Sauerstoff – im Wasser und in der Luft.</p>
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Fish_gills.jpg" alt="Fischkiemen" loading="lazy">
+<figcaption>Fischkiemen. Weitere Abbildungen: <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=fish%20gills%20anatomy" target="_blank">Kiemenaufbau</a> und <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=lungfish" target="_blank">Lungenfische</a>.</figcaption>
+</figure>
+<div class="card">
+<h3>Informationstext</h3>
+<p>Alle Wirbeltiere benötigen Sauerstoff für die Zellatmung. Die Art und Weise, wie Sauerstoff aufgenommen wird, hängt stark vom Lebensraum ab.</p>
+<p>Fische nehmen den im Wasser gelösten Sauerstoff überwiegend über ihre Kiemen auf. Wasser strömt über die Kiemenblättchen. Diese besitzen eine große Oberfläche und sind von zahlreichen Blutgefäßen durchzogen. Sauerstoff diffundiert aus dem Wasser ins Blut, während Kohlenstoffdioxid in umgekehrter Richtung abgegeben wird.</p>
+<p>An Land steht Sauerstoff in der Luft zur Verfügung. Kiemen sind für die Sauerstoffaufnahme aus der Luft jedoch ungeeignet. Ihre dünnen, feuchten Oberflächen würden außerhalb des Wassers leicht austrocknen oder zusammenfallen. Außerdem fehlt der Wasserstrom, der die Kiemen normalerweise umspült.</p>
+<p>Eine Möglichkeit, Sauerstoff aus der Luft aufzunehmen, bieten Lungen. Diese ermöglichen den Gasaustausch innerhalb des Körpers. Dabei gelangt Luft in einen inneren Hohlraum, dessen Oberfläche von Blutgefäßen durchzogen ist.</p>
+<p>Interessanterweise besitzen manche heute lebenden Fische bereits die Fähigkeit, Luftsauerstoff zu nutzen. Lungenfische können beispielsweise mit ihren Lungen Luft atmen. Auch bei anderen Fischgruppen existieren unterschiedliche Formen der Luftatmung.</p>
+<p>Das zeigt, dass die Fähigkeit zur Luftatmung nicht erst bei vollständig landlebenden Wirbeltieren entstanden ist. Bestimmte Voraussetzungen waren bereits bei Wasserlebewesen vorhanden.</p>
+<p>Im Verlauf der Evolution konnten solche Strukturen unter geeigneten Umweltbedingungen einen Selektionsvorteil bieten. Besonders in warmen, sauerstoffarmen oder zeitweise austrocknenden Gewässern konnte die zusätzliche Aufnahme von Luftsauerstoff vorteilhaft sein.</p>
+</div>
+<div class="card">
+<h3>Eure Forschungsaufgaben</h3>
+<ol>
+<li>Vergleicht die Sauerstoffaufnahme über Kiemen und Lungen.</li>
+<li>Warum sind Kiemen außerhalb des Wassers problematisch?</li>
+<li>Warum könnte Luftatmung bereits in einem aquatischen Lebensraum einen Selektionsvorteil darstellen?</li>
+<li>Erklärt, wie sich die Verbreitung erblicher Merkmale durch natürliche Selektion verändern kann.</li>
+</ol>
+</div>
+<div class="callout"><strong>Präsentationsauftrag:</strong> Stellt die Herausforderung, eine mögliche Anpassung und die evolutionäre Erklärung auf einer digitalen Folie dar.</div>
+</section>
+
+<section id="g3">
+<div class="eyebrow">Forschungsgruppe 03</div>
+<h2>Wahrnehmung und Sinnesorgane</h2>
+<p class="lead">Eine andere Welt – Wahrnehmung in Wasser und Luft.</p>
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lateral_line_system.png" alt="Seitenliniensystem eines Fisches" loading="lazy">
+<figcaption>Seitenliniensystem eines Fisches. Weitere Bilder: <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=fish%20lateral%20line" target="_blank">Seitenlinie</a> und <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=Tiktaalik%20skull" target="_blank">Tiktaalik-Schädel</a>.</figcaption>
+</figure>
+<div class="card">
+<h3>Informationstext</h3>
+<p>Die Umwelt eines Lebewesens wird durch seine Sinnesorgane wahrgenommen. Dabei spielt es eine große Rolle, in welchem Medium sich ein Lebewesen bewegt.</p>
+<p>Im Wasser können Fische beispielsweise mithilfe ihrer Seitenlinie Bewegungen und Druckveränderungen wahrnehmen. Die Seitenlinie ist ein spezielles Sinnesorgan aus Sinneszellen. Es ermöglicht Fischen, Wasserbewegungen und Schwingungen in ihrer Umgebung zu registrieren. So können sie Beutetiere, Hindernisse oder andere Fische wahrnehmen.</p>
+<p>An Land funktioniert diese Form der Wahrnehmung nicht mehr in gleicher Weise. Luft besitzt andere physikalische Eigenschaften als Wasser. Druckwellen und Schwingungen werden anders übertragen. Auch die Lichtbrechung verändert sich beim Übergang vom Wasser in die Luft.</p>
+<p>Die Augen von Fischen sind an das Sehen unter Wasser angepasst. Beim Wechsel in die Luft verändern sich die Bedingungen für die Lichtbrechung. Deshalb müssen sich die optischen Eigenschaften der Augen an die neuen Bedingungen anpassen.</p>
+<p>Ein interessantes Beispiel für eine Übergangsform ist Tiktaalik. Seine Augen befanden sich relativ weit oben auf dem Schädel. Das könnte für ein Tier vorteilhaft gewesen sein, das sich häufig in flachem Wasser aufhielt und den Kopf teilweise über die Wasseroberfläche hob.</p>
+<p>Auch der Schädelbau von Tiktaalik weist Besonderheiten auf: Sein Kopf konnte sich beweglicher gegenüber dem Rumpf bewegen als bei vielen Fischen. Ein solcher beweglicher Halsbereich ist für die Orientierung und Bewegung außerhalb des Wassers von Vorteil.</p>
+<p>Die Entwicklung der Sinnesorgane verlief ebenso wie die Entwicklung anderer Körpermerkmale schrittweise. Einige Merkmale konnten bereits in einem aquatischen Lebensraum vorteilhaft sein und später auch bei der Besiedlung des Landes eine Rolle spielen.</p>
+</div>
+<div class="card">
+<h3>Eure Forschungsaufgaben</h3>
+<ol>
+<li>Beschreibt die Funktion der Seitenlinie bei Fischen.</li>
+<li>Welche Veränderungen der Umwelt ergeben sich beim Übergang vom Wasser zur Luft?</li>
+<li>Warum könnten die hoch liegenden Augen von Tiktaalik vorteilhaft gewesen sein?</li>
+<li>Warum müssen sich nicht alle Sinnesorgane gleichzeitig verändern?</li>
+</ol>
+</div>
+<div class="callout"><strong>Präsentationsauftrag:</strong> Stellt die Herausforderung, eine mögliche Anpassung und die evolutionäre Erklärung auf einer digitalen Folie dar.</div>
+</section>
+
+<section id="g4">
+<div class="eyebrow">Forschungsgruppe 04</div>
+<h2>Schutz vor Austrocknung</h2>
+<p class="lead">Wasser ist lebensnotwendig – auch an Land.</p>
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Frog_skin.jpg" alt="Froschhaut" loading="lazy">
+<figcaption>Amphibienhaut. Weitere Abbildungen: <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=amphibian%20skin" target="_blank">Amphibienhaut</a> und <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=reptile%20scales" target="_blank">Reptilienschuppen</a>.</figcaption>
+</figure>
+<div class="card">
+<h3>Informationstext</h3>
+<p>Wasser ist für alle Lebewesen lebensnotwendig. Es ist Bestandteil der Zellen und dient unter anderem als Lösungsmittel für zahlreiche Stoffwechselprozesse.</p>
+<p>Im Wasser lebende Tiere befinden sich ständig in einer wasserreichen Umgebung. An Land ist die Situation anders: Der Körper ist der Luft ausgesetzt und kann Wasser an die Umgebung verlieren. Besonders bei hohen Temperaturen und trockener Luft kann dieser Wasserverlust problematisch werden.</p>
+<p>Die Körperoberfläche spielt dabei eine entscheidende Rolle.</p>
+<p>Viele Fische besitzen eine Haut mit Schuppen und einer schützenden Schleimschicht. Diese dient unter anderem dem Schutz vor Krankheitserregern und mechanischen Verletzungen. Sie ist jedoch nicht mit der stark wasserundurchlässigen Haut vieler später entstandener Landwirbeltiere gleichzusetzen.</p>
+<p>Bei heutigen Amphibien ist die Haut dünn und durchlässig. Sie muss feucht bleiben, weil sie bei vielen Arten auch an der Atmung beteiligt ist. Deshalb sind Amphibien häufig an feuchte Lebensräume gebunden. Auch ihre Fortpflanzung ist bei vielen Arten weiterhin an Wasser gebunden.</p>
+<p>Reptilien besitzen dagegen eine trockene, stark verhornt ausgeprägte Haut mit Schuppen. Diese schützt deutlich besser vor Wasserverlust. Eine solche Körperoberfläche ermöglicht es ihnen, auch in trockeneren Lebensräumen zu leben.</p>
+<p>Auch die Fortpflanzung entwickelte sich im Laufe der Evolution weiter. Mit dem Amniotenei entstanden Voraussetzungen dafür, dass sich Embryonen unabhängig von offenen Gewässern entwickeln können. Damit wurde die Fortpflanzung an Land deutlich unabhängiger vom Wasser.</p>
+<p>Die Besiedlung des Landes bedeutete also nicht, dass alle Herausforderungen gleichzeitig gelöst wurden. Frühe Landwirbeltiere konnten sich bereits außerhalb des Wassers bewegen, waren aber weiterhin in vielen Bereichen auf feuchte Lebensräume angewiesen.</p>
+</div>
+<div class="card">
+<h3>Eure Forschungsaufgaben</h3>
+<ol>
+<li>Warum ist Wasserverlust für Landwirbeltiere problematisch?</li>
+<li>Vergleicht die Haut von Fischen, Amphibien und Reptilien.</li>
+<li>Warum sind heutige Amphibien trotz ihrer vier Gliedmaßen häufig auf feuchte Lebensräume angewiesen?</li>
+<li>Warum stellen die trockene Reptilienhaut und das Amniotenei spätere wichtige Schritte der Landbesiedlung dar?</li>
+</ol>
+</div>
+<div class="callout"><strong>Präsentationsauftrag:</strong> Stellt die Herausforderung, eine mögliche Anpassung und die evolutionäre Erklärung auf einer digitalen Folie dar.</div>
+</section>
+
+
+<section id="kontext">
+<div class="eyebrow">Einordnung in die Erdgeschichte</div>
+<h2>Das Land war nicht leer</h2>
+<p class="lead">Die Besiedlung des Festlands durch Wirbeltiere war ein später Abschnitt einer viel längeren Entwicklung.</p>
+<div class="card">
+<h3>Ein Lebensraum im Wandel</h3>
+<p>Als sich im Devon vor rund 419 bis 359 Millionen Jahren die ersten frühen Landwirbeltiere entwickelten, war das Festland keineswegs unbewohnt. Pflanzen und verschiedene wirbellose Tiere hatten Lebensräume an Land bereits lange zuvor erschlossen. Der „Landgang“ der Wirbeltiere war deshalb kein einzelnes Ereignis, sondern Teil einer schrittweisen Veränderung ganzer Ökosysteme.</p>
+<p>Frühe Hinweise auf Landpflanzen reichen bis in das Ordovizium zurück. Diese frühen Pflanzen waren wahrscheinlich klein und einfach gebaut. Im Silur traten zunehmend Gefäßpflanzen auf. Sie besaßen Leitgewebe, mit denen Wasser und gelöste Stoffe innerhalb der Pflanze transportiert werden konnten. Ein Beispiel für frühe Gefäßpflanzen ist <i>Cooksonia</i>: Sie hatte einfache, verzweigte Sprosse und Sporangien, in denen Sporen gebildet wurden.</p>
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cooksonia_pertoni.jpg" alt="Cooksonia, eine frühe Landpflanze mit verzweigten Sprossen" loading="lazy">
+<figcaption><i>Cooksonia</i> – Rekonstruktion einer frühen Landpflanze. Weitere Abbildungen: <a href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=Cooksonia" target="_blank" rel="noopener">Cooksonia bei Wikimedia Commons</a>.</figcaption>
+</figure>
+<p>Im Devon wurden die Pflanzenbestände vielfältiger und höher. Es entstanden zunehmend komplexe Pflanzengemeinschaften und schließlich frühe Wälder. Wurzelsysteme konnten Böden festigen und die Landschaft verändern. Pflanzen schufen außerdem neue Lebensräume und Nahrungsgrundlagen für andere Organismen.</p>
+</div>
+<div class="card">
+<h3>Auch Tiere besiedelten das Festland</h3>
+<p>Zu den frühen tierischen Landbewohnern gehörten Gliederfüßer. Fossilien und Spurenfossilien belegen, dass verschiedene Gruppen bereits vor oder während des Devons an Land lebten. Dazu zählten unter anderem Tausendfüßer und Spinnentiere; im Devon kamen weitere Gruppen hinzu.</p>
+<p>Ein besonders anschaulicher Einblick in ein frühes Landlebensgebiet stammt aus dem Rhynie Chert in Schottland. Dort wurden etwa 407 Millionen Jahre alte Gesteine gefunden, in denen Pflanzen, Pilze und Gliederfüßer außergewöhnlich gut erhalten sind. Die Fossilien zeigen, dass bereits im frühen Devon komplexe Lebensgemeinschaften an Land existierten.</p>
+<figure>
+<img src="https://openstax.org/apps/image-cdn/v1/f%3Dwebp/apps/archive/20250522.165258/resources/00e41e4869cb412e7cf297617fbdb6fae40d23ad" alt="Fossil und Rekonstruktion einer frühen Gefäßpflanze" loading="lazy">
+<figcaption>Fossil und Rekonstruktion einer frühen Gefäßpflanze. Abbildung aus <a href="https://openstax.org/books/biology-2e/pages/25-1-early-plant-life" target="_blank" rel="noopener">OpenStax Biology 2e</a>.</figcaption>
+</figure>
+</div>
+<div class="card">
+<h3>Warum ist das für den Landgang der Wirbeltiere wichtig?</h3>
+<p>Die bereits vorhandenen Pflanzen- und Tiergemeinschaften veränderten die Bedingungen an Land. Sie schufen Strukturen, Verstecke und neue ökologische Beziehungen. Für frühe Wirbeltiere konnten Uferzonen, Sümpfe und flache Gewässer Übergangsräume darstellen: Dort trafen aquatische Lebensbedingungen auf Bereiche, in denen zeitweise auch Luftatmung oder das Abstützen des Körpers hilfreich sein konnten.</p>
+<p>Das bedeutet nicht, dass Pflanzen den Landgang der Wirbeltiere gezielt „verursacht“ hätten. Vielmehr veränderten sich Umweltbedingungen und ökologische Möglichkeiten. In Populationen vorhandene erbliche Varianten konnten unter diesen Bedingungen unterschiedliche Vorteile haben. Über viele Generationen konnte natürliche Selektion so zur Veränderung von Populationen beitragen.</p>
+<div class="callout"><strong>Merke:</strong> Die Besiedlung des Landes verlief bei Pflanzen, wirbellosen Tieren und Wirbeltieren zu unterschiedlichen Zeiten und auf unterschiedlichen Wegen. Es gab keinen einzigen „Landgang“, sondern viele evolutionäre Übergänge.</div>
+</div>
+<div class="card">
+<h3>Fragen zur Einordnung</h3>
+<ol>
+<li>Welche Organismengruppen hatten das Festland bereits vor den Wirbeltieren besiedelt?</li>
+<li>Wie könnten Pflanzen und frühe Landökosysteme die Lebensbedingungen für Tiere verändert haben?</li>
+</ol>
+</div>
+</section>
+
+<section id="fossil">
+<div class="eyebrow">Gemeinsames Fossilienlabor</div>
+<h2>Drei Lebewesen – viele Hinweise</h2>
+<p class="lead">Was verraten Fossilien über die Entwicklung der Landwirbeltiere?</p>
+<p>Untersucht die folgenden Lebewesen. Achtet besonders auf den Körperbau, die Brustflossen beziehungsweise Gliedmaßen und die Hinweise auf eine aquatische oder terrestrische Lebensweise.</p>
+<div class="card specimen-card">
+<h3>1. Eusthenopteron</h3>
+<p><strong>Alter:</strong> ungefähr 385 Millionen Jahre.</p>
+<p>Ein Fleischflosser mit kräftigem innerem Skelett in den paarigen Flossen. Die Anordnung der Knochen liefert wichtige Hinweise auf die Verwandtschaft mit den späteren Landwirbeltieren.</p>
+<button class="specimen-toggle" type="button" aria-pressed="false" aria-label="Eusthenopteron: zwischen Lebendrekonstruktion und Skelettansicht wechseln">
+  <span class="specimen-image-wrap">
+    <img class="life-view" src="images/eusthenopteron-lebendrekonstruktion.jpg" alt="Schematische Lebendrekonstruktion von Eusthenopteron" loading="lazy">
+    <img class="skeleton-view" src="images/eusthenopteron-skelett.jpg" alt="Schematische Skelettansicht von Eusthenopteron" loading="lazy">
+    <span class="view-label">Lebendrekonstruktion</span>
+  </span>
+</button>
+<p class="small specimen-hint">Mit der Maus darüberfahren oder das Bild antippen, um das Skelett zu sehen.</p>
+</div>
+<div class="card specimen-card">
+<h3>2. Tiktaalik</h3>
+<p><strong>Alter:</strong> ungefähr 375 Millionen Jahre.</p>
+<p>Tiktaalik vereint Merkmale von Fischen und frühe tetrapodenähnliche Merkmale. Dazu gehören kräftige Brustflossen mit handgelenkähnlichen Strukturen, ein beweglicher Halsbereich und relativ weit oben liegende Augen.</p>
+<button class="specimen-toggle" type="button" aria-pressed="false" aria-label="Tiktaalik: zwischen Lebendrekonstruktion und Skelettansicht wechseln">
+  <span class="specimen-image-wrap">
+    <img class="life-view" src="images/tiktaalik-lebendrekonstruktion.jpg" alt="Schematische Lebendrekonstruktion von Tiktaalik" loading="lazy">
+    <img class="skeleton-view" src="images/tiktaalik-skelett.jpg" alt="Schematische Skelettansicht von Tiktaalik" loading="lazy">
+    <span class="view-label">Lebendrekonstruktion</span>
+  </span>
+</button>
+<p class="small specimen-hint">Mit der Maus darüberfahren oder das Bild antippen, um das Skelett zu sehen.</p>
+</div>
+<div class="card specimen-card">
+<h3>3. Acanthostega</h3>
+<p><strong>Alter:</strong> ungefähr 365 Millionen Jahre.</p>
+<p>Acanthostega besaß bereits vier Gliedmaßen mit Zehen. Die Gliedmaßen waren allerdings noch nicht für das Tragen des gesamten Körpergewichts an Land geeignet. Acanthostega lebte wahrscheinlich überwiegend im Wasser.</p>
+<button class="specimen-toggle" type="button" aria-pressed="false" aria-label="Acanthostega: zwischen Lebendrekonstruktion und Skelettansicht wechseln">
+  <span class="specimen-image-wrap">
+    <img class="life-view" src="images/acanthostega-lebendrekonstruktion.jpg" alt="Schematische Lebendrekonstruktion von Acanthostega" loading="lazy">
+    <img class="skeleton-view" src="images/acanthostega-skelett.jpg" alt="Schematische Skelettansicht von Acanthostega" loading="lazy">
+    <span class="view-label">Lebendrekonstruktion</span>
+  </span>
+</button>
+<p class="small specimen-hint">Mit der Maus darüberfahren oder das Bild antippen, um das Skelett zu sehen.</p>
+</div>
+<p class="small">Hinweis: Die Abbildungen sind eigens erstellte, schematische Rekonstruktionen. Sie veranschaulichen den vermuteten Körperbau und sind keine Originalfossilien.</p>
+<div class="card">
+<h3>Eure Analyseaufgaben</h3>
+<ol>
+<li>Vergleicht die drei Lebewesen hinsichtlich ihrer Fortbewegungsorgane.</li>
+<li>Markiert Merkmale, die für eine Fortbewegung im Wasser beziehungsweise außerhalb des Wassers vorteilhaft sein könnten.</li>
+<li>Welche Erkenntnisse liefern die Fossilien über den Übergang vom Wasser zum Land?</li>
+<li>Warum kann man nicht einfach behaupten, dass Tiktaalik der direkte Vorfahr von Acanthostega war?</li>
+</ol>
+</div>
+<div class="callout"><strong>Merke:</strong> Fossilien sind Momentaufnahmen der Erdgeschichte. Sie liefern wichtige Hinweise, aber keine vollständige Aufzeichnung aller evolutionären Veränderungen. Die drei genannten Formen sind keine nachgewiesene direkte Vorfahrenkette.
+</div>
+</section>
+
+
+<section id="selbsttest">
+<div class="eyebrow">Abschlussmission</div>
+<h2>Selbsttest: Der Landgang der Wirbeltiere</h2>
+<p class="lead">Überprüfe, was du aus den vier Gruppenpräsentationen mitgenommen hast.</p>
+<div class="card">
+<p class="small">Wähle pro Frage eine Antwort und klicke anschließend auf „Auswertung anzeigen“.</p>
+<form id="finalQuiz">
+  <fieldset class="quiz-question"><legend>1. Warum ist Fortbewegung an Land eine besondere Herausforderung?</legend>
+    <label><input type="radio" name="q1" value="a"> Weil der Körper durch den Auftrieb des Wassers nicht mehr unterstützt wird.</label>
+    <label><input type="radio" name="q1" value="b"> Weil an Land keine Muskeln eingesetzt werden können.</label>
+    <label><input type="radio" name="q1" value="c"> Weil Schwerkraft nur an Land wirkt.</label>
+  </fieldset>
+  <fieldset class="quiz-question"><legend>2. Warum kann Luftatmung auch für Fische in Gewässern vorteilhaft sein?</legend>
+    <label><input type="radio" name="q2" value="a"> Weil Wasser grundsätzlich keinen Sauerstoff enthält.</label>
+    <label><input type="radio" name="q2" value="b"> Weil in warmen oder sauerstoffarmen Gewässern zusätzlicher Luftsauerstoff hilfreich sein kann.</label>
+    <label><input type="radio" name="q2" value="c"> Weil Kiemen ausschließlich an Land funktionieren.</label>
+  </fieldset>
+  <fieldset class="quiz-question"><legend>3. Was verändert sich beim Übergang vom Wasser in die Luft für die Wahrnehmung?</legend>
+    <label><input type="radio" name="q3" value="a"> Licht und Schall beziehungsweise Schwingungen werden in einem anderen Medium übertragen.</label>
+    <label><input type="radio" name="q3" value="b"> Alle Sinnesorgane verlieren sofort ihre Funktion.</label>
+    <label><input type="radio" name="q3" value="c"> Die Seitenlinie wird an Land zum wichtigsten Sinnesorgan.</label>
+  </fieldset>
+  <fieldset class="quiz-question"><legend>4. Welche Aussage zum Schutz vor Austrocknung ist richtig?</legend>
+    <label><input type="radio" name="q4" value="a"> Die Haut aller Wirbeltiere ist gleich wasserundurchlässig.</label>
+    <label><input type="radio" name="q4" value="b"> Viele Amphibien besitzen eine durchlässige Haut und bleiben deshalb häufig an feuchte Lebensräume gebunden.</label>
+    <label><input type="radio" name="q4" value="c"> Das Amniotenei macht jede Form von Wasseraufnahme überflüssig.</label>
+  </fieldset>
+  <fieldset class="quiz-question"><legend>5. Welche Aussage beschreibt natürliche Selektion?</legend>
+    <label><input type="radio" name="q5" value="a"> Lebewesen entwickeln gezielt die Merkmale, die sie brauchen.</label>
+    <label><input type="radio" name="q5" value="b"> Erbliche Varianten können je nach Umweltbedingungen unterschiedliche Fortpflanzungserfolge haben.</label>
+    <label><input type="radio" name="q5" value="c"> Alle Individuen einer Population verändern sich gleichzeitig.</label>
+  </fieldset>
+  <button class="quiz-btn" type="button" onclick="checkFinalQuiz()">Auswertung anzeigen</button>
+  <button class="secondary-btn" type="reset" onclick="document.getElementById('finalFeedback').textContent=''">Antworten zurücksetzen</button>
+</form>
+<div id="finalFeedback" class="quiz-feedback" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="extra">
+<div class="eyebrow">Zusatzmissionen</div>
+<h2>Ihr seid schneller fertig?</h2>
+<p class="lead">Dann warten weitere spannende Forschungsfragen auf euch!</p>
+<div class="card">
+<h3>Zusatzmission 1: Die Pflanzen erobern das Land</h3>
+<p>Wie veränderten frühe Landpflanzen die Lebensbedingungen an Land?</p>
+<p>Untersucht die Entwicklung von einfachen frühen Landpflanzen bis zu den ersten Wäldern im Devon.</p>
+<a class="source" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=Devonian%20early%20land%20plants" target="_blank">Pflanzenfossilien ansehen ↗</a>
+<ul>
+<li>Welche neuen Lebensräume entstanden?</li>
+<li>Welche Vorteile könnten Pflanzen für Tiere geschaffen haben?</li>
+<li>Warum ist es trotzdem falsch zu behaupten, dass alle Tiere erst nach den Pflanzen das Land besiedelten?</li>
+</ul>
+</div>
+<div class="card">
+<h3>Zusatzmission 2: Lungenfische – Fische mit Luftatmung</h3>
+<p>Einige heute lebende Fische können Luftsauerstoff nutzen. Untersucht, wie Lungenfische leben und warum Luftatmung auch im Wasser einen Vorteil haben kann.</p>
+<a class="source" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=lungfish" target="_blank">Bilder von Lungenfischen ↗</a>
+<ul>
+<li>Wie funktioniert ihre Luftatmung?</li>
+<li>In welchen Lebensräumen kann diese Fähigkeit vorteilhaft sein?</li>
+<li>Was zeigt dieses Beispiel über evolutionäre Anpassungen?</li>
+</ul>
+</div>
+<div class="card">
+<h3>Zusatzmission 3: Warum sind Amphibien noch ans Wasser gebunden?</h3>
+<p>Obwohl Amphibien an Land leben können, sind viele Arten für ihre Fortpflanzung weiterhin auf Wasser angewiesen.</p>
+<a class="source" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=amphibian%20life%20cycle" target="_blank">Lebenszyklen ansehen ↗</a>
+<ul>
+<li>Welche Rolle spielt die Haut?</li>
+<li>Warum brauchen viele Amphibien Wasser zur Fortpflanzung?</li>
+<li>Welche Vorteile brachte später das Amniotenei?</li>
+</ul>
+</div>
+<div class="card">
+<h3>Zusatzmission 4: Das Amniotenei</h3>
+<p>Wie konnten sich Wirbeltiere später bei der Fortpflanzung weitgehend vom Wasser lösen?</p>
+<a class="source" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=amniotic%20egg%20diagram" target="_blank">Amniotenei – Abbildungen ↗</a>
+<ul>
+<li>Welche Funktionen haben die Eihäute?</li>
+<li>Wie schützt das Ei den Embryo?</li>
+<li>Warum war diese Entwicklung für die weitere Besiedlung trockener Lebensräume bedeutsam?</li>
+</ul>
+</div>
+<div class="card">
+<h3>Zusatzmission 5: Evolution ist kein geradliniger Prozess</h3>
+<p>Erstellt eine Skizze, die zeigt, warum die Evolution der Landwirbeltiere nicht als einfache Leiter vom Fisch zum Landtier dargestellt werden sollte.</p>
+<p>Bezieht euch auf die unterschiedlichen Merkmalskombinationen von Eusthenopteron, Tiktaalik und Acanthostega.</p>
+</div>
+<div class="card">
+<h3>Zusatzmission 6: Eine wissenschaftliche Entdeckung</h3>
+<p>Lest auf der Website des Tiktaalik-Projekts nach, wie das Fossil entdeckt wurde und warum es für die Evolutionsforschung so bedeutend ist.</p>
+<a class="source" href="https://tiktaalik.uchicago.edu/" target="_blank">Zum Tiktaalik-Projekt ↗</a>
+<ul>
+<li>Welche wissenschaftliche Hypothese stand hinter der Suche?</li>
+<li>Warum wurde gerade in bestimmten Gesteinsschichten gesucht?</li>
+<li>Was macht einen Fossilfund wissenschaftlich besonders wertvoll?</li>
+</ul>
+</div>
+</section>
+
+</main>
+
+<footer>
+<strong>EXPEDITION LANDGANG</strong>
+<p>Biologie · Klasse 11</p>
+<p class="small">Untersuchen · Vergleichen · Erklären · Verstehen</p>
+
+</footer>
+
+<script>
+
+const buttons = document.querySelectorAll("nav button");
+
+function showPage(id) {
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === id));
+  buttons.forEach(b => {
+    const active = b.dataset.page === id;
+    b.classList.toggle("active", active);
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  window.scrollTo({top:0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+buttons.forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+
+function checkFinalQuiz() {
+  const answers = {q1:"a", q2:"b", q3:"a", q4:"b", q5:"b"};
+  let score = 0, unanswered = 0;
+  Object.entries(answers).forEach(([name, correct]) => {
+    const selected = document.querySelector(`input[name="${name}"]:checked`);
+    if (!selected) unanswered++;
+    else if (selected.value === correct) score++;
+  });
+  const feedback = document.getElementById("finalFeedback");
+  if (unanswered) {
+    feedback.textContent = `Du hast ${unanswered} ${unanswered === 1 ? "Frage" : "Fragen"} noch nicht beantwortet. Bisher richtig: ${score} von 5.`;
+    feedback.style.color = "#8a5a16";
+  } else {
+    const message = score === 5 ? "Sehr gut – alle Antworten sind richtig!" :
+      score >= 3 ? "Gute Grundlage! Schau dir die Fragen mit falscher Antwort noch einmal an." :
+      "Wiederhole am besten die vier Forschungsstationen und versuche es danach erneut.";
+    feedback.textContent = `${message} Ergebnis: ${score} von 5 richtig.`;
+    feedback.style.color = score >= 4 ? "#245c49" : "#8a5a16";
+  }
+}
+
+
+document.querySelectorAll(".specimen-toggle").forEach(button => {
+  button.addEventListener("click", () => {
+    const showingSkeleton = button.classList.toggle("show-skeleton");
+    button.setAttribute("aria-pressed", String(showingSkeleton));
+  });
+});
+
+</script>
+</body>
+</html>
